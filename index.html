@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MeghSleep by MeghLabs</title><style>body{font-family:system-ui;background:#eef2f8;color:#111;margin:0;padding:16px}.wrap{max-width:860px;margin:auto}.card{background:#fff;border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 4px 18px rgba(10,30,80,.10)}.hero{background:linear-gradient(135deg,#0b2a6b,#123a8a);color:#fff}.brand{font-size:26px;font-weight:900}input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ccd6ea;border-radius:10px;box-sizing:border-box;font-size:16px}button{background:#0b2a6b;color:#fff;border:0;padding:12px 18px;border-radius:10px;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}button.light{background:#e6ecfa;color:#0b2a6b}.item{border-top:1px solid #e3e9f5;padding:10px 0}.muted{color:#5a6b8a}.big{font-size:28px;font-weight:900}pre{white-space:pre-wrap;background:#f3f6fc;padding:12px;border-radius:10px}</style></head><body><div class="wrap">
+<div class="card hero"><div class="brand">☁ MeghSleep</div><p>Track your sleep and understand your nights, simply.</p><p>by MeghLabs</p></div>
+<div class="card"><h2>Log last night</h2><label>Sleep time</label><input id="from" type="time" value="23:00"><label>Wake time</label><input id="to" type="time" value="07:00"><label>How was it?</label><select id="q"><option value="5">Very good</option><option value="4">Good</option><option value="3">Okay</option><option value="2">Bad</option><option value="1">Very bad</option></select><label>Snoring / noise noticed?</label><select id="snore"><option>No</option><option>Some</option><option>A lot</option></select><button onclick="add()">Save Night</button></div>
+<div class="card"><h2>Your sleep</h2><p class="big" id="avg"></p><div id="list"></div><pre id="tip"></pre></div>
+<div class="card"><p class="muted">Demo version. Data stays in this browser on this device. Nothing is uploaded.</p></div>
+</div><script>
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function load(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+function save(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function hours(f,t){let a=f.split(':').map(Number),b=t.split(':').map(Number);let h=(b[0]+b[1]/60)-(a[0]+a[1]/60);if(h<0)h+=24;return h}
+function add(){const o={date:new Date().toISOString().slice(0,10),h:hours(document.getElementById('from').value,document.getElementById('to').value),q:+document.getElementById('q').value,snore:document.getElementById('snore').value};
+let a=load('sleep',[]);a.unshift(o);save('sleep',a);render()}
+function render(){const a=load('sleep',[]);if(!a.length){document.getElementById('avg').textContent='No nights logged yet.';return}
+const avg=a.reduce((s,o)=>s+o.h,0)/a.length;document.getElementById('avg').textContent='Average: '+avg.toFixed(1)+' hours';
+document.getElementById('list').innerHTML=a.slice(0,14).map(o=>'<div class="item">'+esc(o.date)+' — '+o.h.toFixed(1)+'h · quality '+o.q+'/5 · snoring: '+esc(o.snore)+'</div>').join('');
+document.getElementById('tip').textContent=avg<6?'Tip: You sleep less than 6 hours on average. Try going to bed 30 minutes earlier.':avg>9?'Tip: Long sleep. If you still feel tired, talk to a doctor.':'Tip: Your sleep length looks healthy. Keep a regular time.'}render();
+</script></body></html>
